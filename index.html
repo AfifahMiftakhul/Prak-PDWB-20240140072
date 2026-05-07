@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Card Customizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        .perspective { perspective: 1000px; }
+        .preserve-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .flip-active { transform: rotateY(180deg); }
+    </style>
+</head>
+<body class="bg-[#1a1c2c] min-h-screen flex items-center justify-center p-4 font-sans text-white">
+
+    <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        
+        <div class="flex flex-col items-center gap-6">
+            <div class="perspective w-full max-w-sm h-64 cursor-pointer" onclick="toggleFlip()">
+                <div id="card-inner" class="relative w-full h-full transition-transform duration-700 preserve-3d">
+                    
+                    <div id="card-front" class="absolute inset-0 backface-hidden bg-gradient-to-br from-pink-500 to-rose-600 rounded-3xl p-8 flex flex-col justify-between shadow-2xl">
+                        <div class="flex justify-between items-start">
+                            <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-xl font-bold uppercase" id="preview-initial">S</div>
+                            <span class="text-xs tracking-widest opacity-70 uppercase">Front Side</span>
+                        </div>
+                        <div>
+                            <p class="text-xs uppercase tracking-wider opacity-80 mb-1">Personal Profile</p>
+                            <h2 class="text-3xl font-bold" id="preview-name">your name</h2>
+                            <p class="text-sm opacity-90 mt-1" id="preview-role">UI Designer</p>
+                        </div>
+                    </div>
+
+                    <div id="card-back" class="absolute inset-0 backface-hidden rotate-y-180 bg-white rounded-3xl p-8 flex flex-col items-center justify-center shadow-2xl text-gray-800">
+                        <span class="absolute top-4 right-8 text-[10px] tracking-widest text-gray-400 uppercase">Back Side</span>
+                        <div id="qrcode" class="p-2 bg-white"></div>
+                        <p class="mt-4 text-xs font-semibold text-gray-500 uppercase tracking-widest">Scan Me</p>
+                    </div>
+
+                </div>
+            </div>
+            <p class="text-gray-400 text-sm italic">Tip: Klik kartu untuk melihat QR Code</p>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-md p-8 rounded-3xl border border-white/10 shadow-xl">
+            <h1 class="text-2xl font-bold mb-2">Customize Card</h1>
+            <p class="text-gray-400 text-sm mb-6">Atur data, avatar, warna, dan role sesuai kebutuhan.</p>
+
+            <div class="space-y-4">
+                <input type="text" id="input-name" placeholder="Nama Lengkap" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-pink-500 transition" oninput="updateCard()">
+                
+                <input type="email" id="input-email" placeholder="Email Address" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-pink-500 transition" oninput="updateCard()">
+                
+                <input type="text" id="input-major" placeholder="Jurusan / Departemen" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-pink-500 transition">
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs text-gray-400 uppercase">Foto</label>
+                    <input type="file" class="text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-pink-500 file:text-white hover:file:bg-pink-600">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mt-4">
+                    <button onclick="setRole('Web Dev')" class="role-btn py-2 px-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition text-sm">Web Dev</button>
+                    <button onclick="setRole('UI Designer')" class="role-btn py-2 px-4 rounded-xl border border-pink-500 bg-pink-500/20 text-sm">UI Designer</button>
+                </div>
+
+                <div class="mt-4">
+                    <label class="text-xs text-gray-400 uppercase mb-3 block">Theme</label>
+                    <div class="flex gap-4">
+                        <button onclick="setTheme('from-blue-500 to-cyan-400')" class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 ring-offset-2 ring-offset-[#1a1c2c] focus:ring-2 ring-white"></button>
+                        <button onclick="setTheme('from-emerald-400 to-teal-500')" class="w-8 h-8 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 focus:ring-2 ring-white"></button>
+                        <button onclick="setTheme('from-pink-500 to-rose-600')" class="w-8 h-8 rounded-full bg-gradient-to-r from-pink-500 to-rose-600 focus:ring-2 ring-white"></button>
+                    </div>
+                </div>
+
+                <button class="w-full bg-gradient-to-r from-indigo-600 to-blue-500 hover:from-indigo-500 hover:to-blue-400 py-4 rounded-xl font-bold mt-6 shadow-lg shadow-blue-500/20 transition-all active:scale-95">Download PNG</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi Flip
+        function toggleFlip() {
+            document.getElementById('card-inner').classList.toggle('flip-active');
+        }
+
+        // Inisialisasi QR Code
+        const qrcode = new QRCode(document.getElementById("qrcode"), {
+            text: "your name | email@gmail.com",
+            width: 128,
+            height: 128,
+            colorDark : "#000000",
+            colorLight : "#ffffff",
+            correctLevel : QRCode.CorrectLevel.H
+        });
+
+        // Update Data Realtime
+        function updateCard() {
+            const name = document.getElementById('input-name').value || "your name";
+            const email = document.getElementById('input-email').value || "email@gmail.com";
+            
+            document.getElementById('preview-name').innerText = name;
+            document.getElementById('preview-initial').innerText = name.charAt(0);
+            
+            // Update isi QR Code
+            qrcode.clear();
+            qrcode.makeCode(`Name: ${name} | Email: ${email}`);
+        }
+
+        function setRole(role) {
+            document.getElementById('preview-role').innerText = role;
+            // Logika sederhana ganti warna button aktif
+            const buttons = document.querySelectorAll('.role-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('border-pink-500', 'bg-pink-500/20');
+                if(btn.innerText === role) {
+                    btn.classList.add('border-pink-500', 'bg-pink-500/20');
+                }
+            });
+        }
+
+        function setTheme(gradient) {
+            const cardFront = document.getElementById('card-front');
+            cardFront.className = `absolute inset-0 backface-hidden bg-gradient-to-br ${gradient} rounded-3xl p-8 flex flex-col justify-between shadow-2xl`;
+        }
+    </script>
+</body>
+</html>
